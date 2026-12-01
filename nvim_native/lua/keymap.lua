@@ -55,7 +55,7 @@ vim.keymap.set('i', '<C-Space>', function()
 end, { desc = 'Trigger LSP completion' })
 
 vim.keymap.set('n', '<leader>td', function()
-  vim.diagnostic.enable(not vim.diagnostig.is_enabled())
+  vim.diagnostic.enable(not vim.diagnostic.is_enabled())
 end, { desc = 'Toggle diagnostics' })
 
 -- shortcut for sourcing
