@@ -24,11 +24,15 @@ vim.g.maplocalleader = " "
 
 -- 2 ─ Plugins (auto-installed by Neovim's built-in vim.pack.add) ─────────────
 vim.pack.add({
-	{ src = "https://github.com/folke/tokyonight.nvim", name = "tokyonight.nvim" },
+-- tw adding catppuccin colorscheme
+   { src = "https://github.com/catppuccin/nvim", name = "catppuccin.nvim" },
+-- { src = "https://github.com/folke/tokyonight.nvim", name = "tokyonight.nvim" },
 -- alternative theme — see colorscheme section below
 -- { src = 'https://github.com/ellisonleao/gruvbox.nvim', name = 'gruvbox.nvim' },
 	{ src = "https://github.com/folke/which-key.nvim", name = "which-key.nvim" },
 	{ src = "https://github.com/folke/snacks.nvim", name = "snacks.nvim" },
+-- tw adding treesitter manager to handle tree-sitter plugins
+	{ src = "https://github.com/romus204/tree-sitter-manager.nvim", name = "tree-sitter-manager.nvim" },
 	{ src = "https://github.com/williamboman/mason.nvim", name = "mason.nvim" },
 	{ src = "https://github.com/williamboman/mason-lspconfig.nvim", name = "mason-lspconfig.nvim" },
 	{ src = "https://github.com/neovim/nvim-lspconfig", name = "nvim-lspconfig" },
@@ -68,7 +72,9 @@ require("which-key").setup({
 -- 4 ─ Colorscheme ────────────────────────────────────────────────────────────
 -- If icons look broken or missing, install a Nerd Font: https://www.nerdfonts.com/
 -- Only one colorscheme at a time — the last uncommented line wins.
-vim.cmd.colorscheme("tokyonight")
+-- vim.cmd.colorscheme("tokyonight")
+-- tw addint catppuccin colorscheme
+vim.cmd.colorscheme("catppuccin-macchiato")
 -- vim.cmd.colorscheme("gruvbox")
 
 -- 5 ─ Options ────────────────────────────────────────────────────────────────
@@ -343,6 +349,9 @@ require("snacks").setup({
 --   tree-sitter install rust
 --   tree-sitter install bash
 --
+-- Handling the treesitter plugins is a pain in the backside adding tree-sitter-manager
+require("tree-sitter-manager").setup()
+
 -- The autocmd below tries to enable treesitter for every filetype and
 -- silently skips languages without a parser installed.
 vim.api.nvim_create_autocmd("FileType", {
