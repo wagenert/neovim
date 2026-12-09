@@ -39,6 +39,7 @@ vim.pack.add({
 	{ src = "https://github.com/neovim/nvim-lspconfig", name = "nvim-lspconfig" },
 	{ src = "https://github.com/saghen/blink.cmp", name = "blink.cmp" },
 	{ src = "https://github.com/saghen/blink.lib", name = "blink.lib" },
+	{ src = "https://github.com/mfussenegger/nvim-lint", name = "nvim-lint" },
 	{ src = "https://github.com/lewis6991/gitsigns.nvim", name = "gitsigns.nvim" },
 	{ src = "https://github.com/NMAC427/guess-indent.nvim", name = "guess-indent.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip", name = "LuaSnip", version = vim.version.range("2.*") },
@@ -413,3 +414,27 @@ require("codecompanion").setup({
   },
 })
 
+local lint = require("lint")
+lint.linters_by_ft = {
+  python = { "ruff" },
+  rust = { "clippy" },
+}
+
+lint.linters.clippy.cwd = function()
+  return vim.fs.root(0, "Cargo.toml")
+end
+
+lint.linters.ruff.cwd = function()
+  return vim.fs.root(0, "pyproject.toml")
+end
+
+local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" },
+  { group = lint_augroup,
+  callback = function(args)
+    if vim.bo[args.buf].filetype == "rust" and args.event ~= "BufWritePost" then
+      return
+    end
+    lint.try_lint()
+  end,
+})
