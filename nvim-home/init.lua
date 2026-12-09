@@ -1,4 +1,4 @@
--- =============================================================================
+-- =================================================================
 -- Starter Neovim Config
 --
 -- Drop this file at ~/.config/nvim/init.lua, or run install.sh.
@@ -31,6 +31,8 @@ vim.pack.add({
 -- { src = 'https://github.com/ellisonleao/gruvbox.nvim', name = 'gruvbox.nvim' },
 	{ src = "https://github.com/folke/which-key.nvim", name = "which-key.nvim" },
 	{ src = "https://github.com/folke/snacks.nvim", name = "snacks.nvim" },
+-- tw adding plenary
+	{ src = "https://github.com/nvim-lua/plenary.nvim", name = "plenary" },
 -- tw adding treesitter manager to handle tree-sitter plugins
 	{ src = "https://github.com/romus204/tree-sitter-manager.nvim", name = "tree-sitter-manager.nvim" },
 	{ src = "https://github.com/williamboman/mason.nvim", name = "mason.nvim" },
@@ -41,6 +43,9 @@ vim.pack.add({
 	{ src = "https://github.com/lewis6991/gitsigns.nvim", name = "gitsigns.nvim" },
 	{ src = "https://github.com/NMAC427/guess-indent.nvim", name = "guess-indent.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip", name = "LuaSnip", version = vim.version.range("2.*") },
+-- tw adding ai-plugins
+  { src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
+  { src = "https://github.com/milanglacier/minuet-ai.nvim", name = "minuet-ai" },
 }, { confirm = false })
 
 -- Build hook: LuaSnip needs 'make install_jsregexp' for advanced snippet transforms
@@ -119,7 +124,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Flash yanked text",
 	group = vim.api.nvim_create_augroup("starter-yank", { clear = true }),
 	callback = function()
-		vim.highlight.on_yank()
+		vim.hl.on_yank()
 	end,
 })
 
@@ -192,7 +197,7 @@ vim.keymap.set("v", ">", ">gv")
 vim.diagnostic.config({
 	update_in_insert = false, -- less visual noise while typing
 	severity_sort = true,
-	float = {
+	on_jump = {
 		border = "rounded",
 		source = "if_many",
 	},
@@ -233,8 +238,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("gd", vim.lsp.buf.definition, "[G]oto [D]efinition")
 		map("gr", vim.lsp.buf.references, "[G]oto [R]eferences")
 		map("K", vim.lsp.buf.hover, "Hover Documentation")
-		map("[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
-		map("]d", vim.diagnostic.goto_next, "Next Diagnostic")
+		map("[d", function()
+			vim.diagnostic.jump({ count = -1 })
+		end, "Previous Diagnostic")
+		map("]d", function()
+			vim.diagnostic.jump({ count = 1 })
+		end, "Next Diagnostic")
 		map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame Symbol")
 		map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction")
 
@@ -313,7 +322,16 @@ require("blink.cmp").setup({
 	},
 	fuzzy = { implementation = "lua" },
 	sources = {
-		default = { "lsp", "path", "snippets", "buffer" },
+		default = { "lsp", "path", "snippets", "buffer", "minuet" },
+    providers = {
+      minuet = {
+        name = "minuet",
+        module = "minuet.blink",
+        async = true,
+        timeout_ms = 3000, -- plenty of time to timeout 
+        score_offset = 50, -- ranking of suggestions
+      },
+    },
 	},
 	snippets = {
 		preset = "luasnip",
@@ -370,4 +388,63 @@ vim.api.nvim_create_autocmd("FileType", {
 
 		pcall(vim.treesitter.start, args.buf, lang)
 	end,
+})
+
+-- tw ai related setup
+-- minuet-ai with blink integration
+require("minuet").setup({
+  provider = "openai_fim_compatible",
+  n_completions = 1,
+  context_window = 4096, -- can probably increase to 16k
+  throttle = 500, -- wait 500ms between requests
+  debounce = 250, -- wait 250ms after stopping before triggering
+  provider_options = {
+    openai_fim_compatible = {
+      api_key = "TERM",
+      name = "Ollama",
+      end_point = "http://localhost:11434/v1/completions",
+      model = "qwen2.5-coder:14b",
+      optional = {
+        max_tokens = 120,
+        top_p = 0.9,
+      },
+    },
+  },
+})
+
+-- codecompanion setup
+require("codecompanion").setup({
+  keys = {
+    { "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
+    { "<leader>ac", "<cmd>CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Toggle AI Chat" },
+    { "<leader>ai", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "AI Prompt" },
+  },
+  opts = {
+    adaapters = {
+			http = {
+      	ollama = function()
+        	return require("codecompanion.adapters").extend("ollama", {
+          	schema = {
+            	model = { default = "qwen3-coder:30b" },
+            	num_ctx = { default = 8192 },
+          	},
+        	})
+     	 end,
+		 }
+    },
+		interactions = {
+			chat = {
+				adapter = "ollama",
+        model = "qwen3-coder:30b",
+			},
+			inline = {
+				adapter = "ollama",
+        model = "qwen2.5-coder:14b",
+			},
+			cmd = {
+				adapter = "ollama",
+        model = "qwen3-coder:30b",
+			},
+		},
+  },
 })
