@@ -79,6 +79,7 @@ vim.cmd.colorscheme("catppuccin-macchiato")
 
 -- 5 ─ Options ────────────────────────────────────────────────────────────────
 vim.opt.number = true -- line numbers
+vim.opt.relativenumber = true -- relative line numbers valuable for cut and paste
 vim.opt.mouse = "a" -- allow mouse (helpful early on)
 vim.opt.clipboard = "unnamedplus" -- sync with system clipboard
 vim.opt.ignorecase = true -- case-insensitive search...
