@@ -2,10 +2,8 @@
 -- Starter Neovim Config
 -- =================================================================
 
-
 -- Requires Neovim >= 0.12
 -- =============================================================================
-
 
 -- Common first tweaks (lines to edit when you're ready to personalize):
 --   Line  72 — colorscheme:        swap 'tokyonight' for 'gruvbox' (or your own)
@@ -13,14 +11,11 @@
 --   Line  25 — plugins:            add or remove entries in vim.pack.add()
 --
 
-
 -- The fallback indent (2 spaces) is overridden per-file by guess-indent.nvim
 -- which auto-detects the project's indentation. Adjust both values together.
 
-
 -- 0 ─ Loader (faster startup) ────────────────────────────────────────────────
 vim.loader.enable()
-
 
 -- 1 ─ Leader keys ────────────────────────────────────────────────────────────
 vim.g.mapleader = " "
@@ -29,10 +24,9 @@ vim.g.loaded_node_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_python3_provider = 0
 
-
 -- 2 ─ Plugins (auto-installed by Neovim's built-in vim.pack.add) ─────────────
 vim.pack.add({
-   { src = "https://github.com/catppuccin/nvim", name = "catppuccin.nvim" },
+	{ src = "https://github.com/catppuccin/nvim", name = "catppuccin.nvim" },
 	{ src = "https://github.com/folke/which-key.nvim", name = "which-key.nvim" },
 	{ src = "https://github.com/folke/snacks.nvim", name = "snacks.nvim" },
 	{ src = "https://github.com/nvim-lua/plenary.nvim", name = "plenary" },
@@ -42,15 +36,15 @@ vim.pack.add({
 	{ src = "https://github.com/neovim/nvim-lspconfig", name = "nvim-lspconfig" },
 	{ src = "https://github.com/saghen/blink.cmp", name = "blink.cmp" },
 	{ src = "https://github.com/saghen/blink.lib", name = "blink.lib" },
+	{ src = "https://github.com/stevearc/conform.nvim", name = "conform" },
 	{ src = "https://github.com/mfussenegger/nvim-lint", name = "nvim-lint" },
 	{ src = "https://github.com/lewis6991/gitsigns.nvim", name = "gitsigns.nvim" },
 	{ src = "https://github.com/NMAC427/guess-indent.nvim", name = "guess-indent.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip", name = "LuaSnip", version = vim.version.range("2.*") },
-	{ src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp"},
-	{ src = "https://github.com/zbirenbaum/copilot.lua", name = "copilot"},
-  { src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
+	{ src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp" },
+	{ src = "https://github.com/zbirenbaum/copilot.lua", name = "copilot" },
+	{ src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
 }, { confirm = false })
-
 
 -- Build hook: LuaSnip needs 'make install_jsregexp' for advanced snippet transforms
 vim.api.nvim_create_autocmd("PackChanged", {
@@ -66,7 +60,6 @@ vim.api.nvim_create_autocmd("PackChanged", {
 	end,
 })
 
-
 -- 3 ─ Which-key: keymap popup after pressing <Space> ─────────────────────────
 require("which-key").setup({
 	spec = {
@@ -79,10 +72,8 @@ require("which-key").setup({
 	},
 })
 
-
 -- 4 ─ Colorscheme ────────────────────────────────────────────────────────────
 vim.cmd.colorscheme("catppuccin-macchiato")
-
 
 -- 5 ─ Options ────────────────────────────────────────────────────────────────
 vim.opt.number = true
@@ -93,8 +84,9 @@ vim.opt.ignorecase = true
 vim.opt.smartcase = true
 vim.opt.termguicolors = true
 vim.opt.expandtab = true
-vim.opt.shiftwidth = 2
-vim.opt.tabstop = 2
+vim.opt.shiftwidth = 4
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
 vim.opt.signcolumn = "yes"
 vim.opt.splitright = true
 vim.opt.splitbelow = true
@@ -112,14 +104,11 @@ vim.opt.completeopt = "menu,menuone,noselect"
 vim.opt.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
-
 -- Auto-detect indentation per file — overrides shiftwidth/tabstop above
 require("guess-indent").setup({})
 
-
 -- 6 ─ Escape Insert mode with jk ─────────────────────────────────────────────
 vim.keymap.set("i", "jk", "<Esc>")
-
 
 -- 7 ─ Yank highlight — flash yanked text briefly ─────────────────────────────
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -130,75 +119,60 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
-
 -- 8 ─ Essential keymaps (press <Space> and wait for which-key menu) ──────────
-
 
 -- Search
 vim.keymap.set("n", "<leader>sf", function()
 	Snacks.picker.files()
 end, { desc = "[S]earch [F]iles" })
 
-
 vim.keymap.set("n", "<leader>sg", function()
 	Snacks.picker.grep()
 end, { desc = "[S]earch [G]rep" })
-
 
 vim.keymap.set("n", "<leader>sh", function()
 	Snacks.picker.help()
 end, { desc = "[S]earch [H]elp" })
 
-
 vim.keymap.set("n", "<leader>sk", function()
 	Snacks.picker.keymaps()
 end, { desc = "[S]earch [K]eymaps" })
 
-
 vim.keymap.set("n", "<leader>s.", function()
 	Snacks.picker.recent()
 end, { desc = '[S]earch recent files ("." for repeat)' })
-
 
 -- Buffers
 vim.keymap.set("n", "<leader>bb", function()
 	Snacks.picker.buffers()
 end, { desc = "[B]uffer [B]rowse" })
 
-
 -- Toggle
 vim.keymap.set("n", "<leader>e", function()
 	Snacks.explorer()
 end, { desc = "[E]xplorer (file tree)" })
 
-
 vim.keymap.set("n", "<leader>tt", function()
 	Snacks.terminal()
 end, { desc = "[T]erminal [T]oggle" })
 
-
 -- Exit terminal mode (easier for beginners than <C-\><C-n>)
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
-
 -- Config / Mason
 vim.keymap.set("n", "<leader>cm", "<cmd>Mason<CR>", { desc = "[C]heck [M]ason (install LSPs)" })
-
 
 -- Format
 vim.keymap.set("n", "<leader>f", function()
 	vim.lsp.buf.format({ async = true })
 end, { desc = "[F]ormat buffer" })
 
-
 -- File
 vim.keymap.set("n", "<leader>w", "<cmd>write<CR>", { desc = "[W]rite (save)" })
 vim.keymap.set("n", "<leader>q", "<cmd>close<CR>", { desc = "[Q]uit buffer" })
 
-
 -- Clear search highlights with Escape
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
-
 
 -- Split navigation — Ctrl + hjkl to move between windows
 vim.keymap.set("n", "<C-h>", "<C-w><C-h>", { desc = "Focus left window" })
@@ -206,11 +180,9 @@ vim.keymap.set("n", "<C-l>", "<C-w><C-l>", { desc = "Focus right window" })
 vim.keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Focus lower window" })
 vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Focus upper window" })
 
-
 -- Better indent — keep selection in visual mode
 vim.keymap.set("v", "<", "<gv")
 vim.keymap.set("v", ">", ">gv")
-
 
 -- 9 ─ Diagnostics: better error display ──────────────────────────────────────
 vim.diagnostic.config({
@@ -227,7 +199,6 @@ vim.diagnostic.config({
 		end,
 	},
 })
-
 
 -- 10 ─ LSP: Language Server Protocol ─────────────────────────────────────────
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -268,17 +239,14 @@ vim.lsp.config("*", {
 	capabilities = require("blink.cmp").get_lsp_capabilities(vim.lsp.protocol.make_client_capabilities()),
 })
 
-
 -- 11 ─ Mason: install and auto-configure language servers ────────────────────
 require("mason").setup()
 require("mason-lspconfig").setup({
 	automatic_enable = true,
 })
 
-
 -- 12 ─ LuaSnip: snippet engine ───────────────────────────────────────────────
 require("luasnip").setup({})
-
 
 -- 13 ─ blink.cmp: auto-completion ────────────────────────────────────────────
 build = function()
@@ -311,10 +279,8 @@ require("blink.cmp").setup({
 	signature = { enabled = true },
 })
 
-
 -- 14 ─ Gitsigns: git change indicators in the gutter ─────────────────────────
 require("gitsigns").setup()
-
 
 -- 15 ─ Snacks: fuzzy finder, terminal, UI polish ─────────────────────────────
 require("snacks").setup({
@@ -329,10 +295,8 @@ require("snacks").setup({
 	},
 })
 
-
 -- 16 ─ Treesitter: better syntax highlighting ────────────────────────────────
 require("tree-sitter-manager").setup()
-
 
 -- The autocmd below tries to enable treesitter for every filetype and
 -- silently skips languages without a parser installed.
@@ -353,20 +317,19 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
-
 -- CodeCompanion setup
 
-require('copilot-lsp').setup()
-vim.cmd("packadd copilot")
-require('copilot').setup()
+require("copilot-lsp").setup()
+-- vim.cmd("packadd copilot.lua")
+-- require("copilot").setup()
 
 require("codecompanion").setup({
-  keys = {
-    { "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
-    { "<leader>ac", "<cmd>CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Toggle AI Chat" },
-    { "<leader>ai", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "AI Prompt" },
-  },
-  opts = {
+	keys = {
+		{ "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
+		{ "<leader>ac", "<cmd>CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Toggle AI Chat" },
+		{ "<leader>ai", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "AI Prompt" },
+	},
+	opts = {
 		interactions = {
 			chat = {
 				adapter = "github.copilot",
@@ -378,30 +341,60 @@ require("codecompanion").setup({
 			-- 	adapter = "copilot",
 			-- },
 		},
-  },
+	},
 })
 
 local lint = require("lint")
 lint.linters_by_ft = {
-  python = { "ruff" },
-  rust = { "clippy" },
+	python = { "ruff" },
 }
 
-lint.linters.clippy.cwd = function()
-  return vim.fs.root(0, "Cargo.toml")
-end
-
-lint.linters.ruff.cwd = function()
-  return vim.fs.root(0, "pyproject.toml")
-end
-
 local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
-vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" },
-  { group = lint_augroup,
-  callback = function(args)
-    if vim.bo[args.buf].filetype == "rust" and args.event ~= "BufWritePost" then
-      return
-    end
-    lint.try_lint()
-  end,
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+	group = lint_augroup,
+	callback = function()
+		lint.try_lint()
+	end,
 })
+
+vim.keymap.set("n", "<leader>l", function()
+	lint.try_lint()
+end, { desc = "Trigger linting for current file" })
+
+-- Set up linting in rust via clippy using the lsp
+vim.lsp.config("rust-analyzer", {
+	settings = {
+		["rust-analyzer"] = {
+			check = {
+				command = "clippy",
+			},
+		},
+	},
+})
+
+-- Formatting
+
+local conform = require("conform")
+conform.setup({
+	formatters_by_ft = {
+		javascript = { "prettier" },
+		typescript = { "prettier" },
+		lua = { "stylua" },
+		python = { "ruff_fix", "ruff_format", "ruff_organize_imports" },
+		rust = { "rustfmt" },
+	},
+	format_on_save = {
+		lsp_fallback = true,
+		async = false,
+		timeout_ms = 1000,
+	},
+})
+
+-- Keymap for conform
+vim.keymap.set({ "n", "v" }, "<leader>mp", function()
+	conform.format({
+		lsp_fallback = true,
+		async = false,
+		timeout_ms = 1000,
+	})
+end, { desc = "Format file or range" })
