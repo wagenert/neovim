@@ -281,7 +281,7 @@ require("luasnip").setup({})
 
 
 -- 13 ─ blink.cmp: auto-completion ────────────────────────────────────────────
-local build = function()
+build = function()
 	require("blink.cmp").build():pwait()
 end
 
@@ -355,6 +355,11 @@ vim.api.nvim_create_autocmd("FileType", {
 
 
 -- CodeCompanion setup
+
+require('copilot-lsp').setup()
+vim.cmd("packadd copilot")
+require('copilot').setup()
+
 require("codecompanion").setup({
   keys = {
     { "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
