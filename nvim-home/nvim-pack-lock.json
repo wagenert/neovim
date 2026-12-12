@@ -25,6 +25,10 @@
       "rev": "aa3b23e01fd192f7fa61edb4e84003102645095f",
       "src": "https://github.com/olimorris/codecompanion.nvim"
     },
+    "conform": {
+      "rev": "a4938f667f36de219b97becb363c6d2296150ef2",
+      "src": "https://github.com/stevearc/conform.nvim"
+    },
     "efmls-configs": {
       "rev": "f145a2e8212a195d44c1430e76cbc96efb0afb08",
       "src": "https://github.com/creativenull/efmls-configs-nvim"
