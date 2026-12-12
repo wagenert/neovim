@@ -1,9 +1,7 @@
--- =============================================================================
+-- =================================================================
 -- Starter Neovim Config
---
--- Drop this file at ~/.config/nvim/init.lua, or run install.sh.
--- Plugins auto-install on first launch. No manual steps needed.
---
+-- =================================================================
+
 -- Requires Neovim >= 0.12
 -- =============================================================================
 
@@ -12,6 +10,7 @@
 --   Line  65 — indent size:        change shiftwidth/tabstop from 2 to 4
 --   Line  25 — plugins:            add or remove entries in vim.pack.add()
 --
+
 -- The fallback indent (2 spaces) is overridden per-file by guess-indent.nvim
 -- which auto-detects the project's indentation. Adjust both values together.
 
@@ -21,22 +20,30 @@ vim.loader.enable()
 -- 1 ─ Leader keys ────────────────────────────────────────────────────────────
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_python3_provider = 0
 
 -- 2 ─ Plugins (auto-installed by Neovim's built-in vim.pack.add) ─────────────
 vim.pack.add({
-	{ src = "https://github.com/folke/tokyonight.nvim", name = "tokyonight.nvim" },
--- alternative theme — see colorscheme section below
--- { src = 'https://github.com/ellisonleao/gruvbox.nvim', name = 'gruvbox.nvim' },
+	{ src = "https://github.com/catppuccin/nvim", name = "catppuccin.nvim" },
 	{ src = "https://github.com/folke/which-key.nvim", name = "which-key.nvim" },
 	{ src = "https://github.com/folke/snacks.nvim", name = "snacks.nvim" },
+	{ src = "https://github.com/nvim-lua/plenary.nvim", name = "plenary" },
+	{ src = "https://github.com/romus204/tree-sitter-manager.nvim", name = "tree-sitter-manager.nvim" },
 	{ src = "https://github.com/williamboman/mason.nvim", name = "mason.nvim" },
 	{ src = "https://github.com/williamboman/mason-lspconfig.nvim", name = "mason-lspconfig.nvim" },
 	{ src = "https://github.com/neovim/nvim-lspconfig", name = "nvim-lspconfig" },
 	{ src = "https://github.com/saghen/blink.cmp", name = "blink.cmp" },
 	{ src = "https://github.com/saghen/blink.lib", name = "blink.lib" },
+	{ src = "https://github.com/stevearc/conform.nvim", name = "conform" },
+	{ src = "https://github.com/mfussenegger/nvim-lint", name = "nvim-lint" },
 	{ src = "https://github.com/lewis6991/gitsigns.nvim", name = "gitsigns.nvim" },
 	{ src = "https://github.com/NMAC427/guess-indent.nvim", name = "guess-indent.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip", name = "LuaSnip", version = vim.version.range("2.*") },
+	{ src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp" },
+	{ src = "https://github.com/zbirenbaum/copilot.lua", name = "copilot" },
+	{ src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
 }, { confirm = false })
 
 -- Build hook: LuaSnip needs 'make install_jsregexp' for advanced snippet transforms
@@ -66,39 +73,35 @@ require("which-key").setup({
 })
 
 -- 4 ─ Colorscheme ────────────────────────────────────────────────────────────
--- If icons look broken or missing, install a Nerd Font: https://www.nerdfonts.com/
--- Only one colorscheme at a time — the last uncommented line wins.
-vim.cmd.colorscheme("tokyonight")
--- vim.cmd.colorscheme("gruvbox")
+vim.cmd.colorscheme("catppuccin-macchiato")
 
 -- 5 ─ Options ────────────────────────────────────────────────────────────────
-vim.opt.number = true -- line numbers
-vim.opt.mouse = "a" -- allow mouse (helpful early on)
-vim.opt.clipboard = "unnamedplus" -- sync with system clipboard
-vim.opt.ignorecase = true -- case-insensitive search...
-vim.opt.smartcase = true -- ...unless you type capitals
-vim.opt.termguicolors = true -- 24-bit color support
-vim.opt.expandtab = true -- spaces instead of tabs
-vim.opt.shiftwidth = 2 -- fallback indent (guess-indent overrides per-file)
-vim.opt.tabstop = 2
-vim.opt.signcolumn = "yes" -- always show gutter
-vim.opt.splitright = true -- vertical splits go right
-vim.opt.splitbelow = true -- horizontal splits go below
-vim.opt.cursorline = true -- highlight current line
-vim.opt.scrolloff = 4 -- keep some context around cursor
-vim.opt.confirm = true -- dialog on unsaved changes instead of error
-vim.opt.inccommand = "split" -- live preview of :s substitutions
-vim.opt.updatetime = 250 -- faster LSP diagnostics
-vim.opt.timeoutlen = 300 -- faster which-key popup
-vim.opt.showmode = false -- already shown in the statusline
-vim.opt.breakindent = true -- wrapped lines keep their indentation
-vim.opt.wrap = false -- no line wrapping in code
-
--- Persistent undo history — files accumulate in ~/.local/state/nvim/undo/
--- Clean up periodically:  rm -rf ~/.local/state/nvim/undo/
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.mouse = "a"
+vim.opt.clipboard = "unnamedplus"
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.termguicolors = true
+vim.opt.expandtab = true
+vim.opt.shiftwidth = 4
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.signcolumn = "yes"
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.cursorline = true
+vim.opt.scrolloff = 4
+vim.opt.confirm = true
+vim.opt.inccommand = "split"
+vim.opt.updatetime = 250
+vim.opt.timeoutlen = 300
+vim.opt.showmode = false
+vim.opt.breakindent = true
+vim.opt.wrap = false
 vim.opt.undofile = true
 vim.opt.completeopt = "menu,menuone,noselect"
-vim.opt.list = true -- show invisible characters
+vim.opt.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
 -- Auto-detect indentation per file — overrides shiftwidth/tabstop above
@@ -112,7 +115,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Flash yanked text",
 	group = vim.api.nvim_create_augroup("starter-yank", { clear = true }),
 	callback = function()
-		vim.highlight.on_yank()
+		vim.hl.on_yank()
 	end,
 })
 
@@ -183,9 +186,9 @@ vim.keymap.set("v", ">", ">gv")
 
 -- 9 ─ Diagnostics: better error display ──────────────────────────────────────
 vim.diagnostic.config({
-	update_in_insert = false, -- less visual noise while typing
+	update_in_insert = false,
 	severity_sort = true,
-	float = {
+	on_jump = {
 		border = "rounded",
 		source = "if_many",
 	},
@@ -198,24 +201,6 @@ vim.diagnostic.config({
 })
 
 -- 10 ─ LSP: Language Server Protocol ─────────────────────────────────────────
---
--- Language servers power go-to-definition, hover docs, diagnostics, code
--- actions, and auto-completion. The flow:
---
---   Mason (install LS binaries via :Mason UI)
---     → mason-lspconfig (detects installed servers, calls vim.lsp.enable)
---       → Neovim built-in LSP client (vim.lsp.*)
---         → blink.cmp (surfaces LSP results as completion popup)
---
--- Run :checkhealth vim.lsp to see which servers are running and which
--- buffers they're attached to. (Neovim ≥0.12 removed :LspInfo; use
--- :checkhealth as the equivalent.)
---
--- The LspAttach autocmd below fires each time a server connects to a
--- buffer. It sets up keymaps (gd, gr, K, rename, code actions) and
--- document-highlighting on cursor hold.
-
--- Auto-attach keymaps and features when an LSP server connects to a buffer
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("starter-lsp-attach", { clear = true }),
 	callback = function(event)
@@ -226,12 +211,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("gd", vim.lsp.buf.definition, "[G]oto [D]efinition")
 		map("gr", vim.lsp.buf.references, "[G]oto [R]eferences")
 		map("K", vim.lsp.buf.hover, "Hover Documentation")
-		map("[d", vim.diagnostic.goto_prev, "Previous Diagnostic")
-		map("]d", vim.diagnostic.goto_next, "Next Diagnostic")
+		map("[d", function()
+			vim.diagnostic.jump({ count = -1 })
+		end, "Previous Diagnostic")
+		map("]d", function()
+			vim.diagnostic.jump({ count = 1 })
+		end, "Next Diagnostic")
 		map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame Symbol")
 		map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction")
 
-		-- Highlight references on cursor hold
 		local client = vim.lsp.get_client_by_id(event.data.client_id)
 		if client and client.server_capabilities.documentHighlightProvider then
 			vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
@@ -247,51 +235,24 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 -- Merge blink.cmp capabilities into all LSP server configs.
--- Without this, blink.cmp can't read completion, signature-help, or
--- snippet results from the LSP server.
 vim.lsp.config("*", {
 	capabilities = require("blink.cmp").get_lsp_capabilities(vim.lsp.protocol.make_client_capabilities()),
 })
 
 -- 11 ─ Mason: install and auto-configure language servers ────────────────────
---
--- Mason provides a UI (:Mason) to browse and install language servers,
--- formatters, linters, and debug adapters. It downloads binaries into
--- ~/.local/share/nvim/mason/ and manages them.
---
--- mason-lspconfig bridges Mason to Neovim's built-in LSP client. Whenever
--- you install a server through Mason, mason-lspconfig auto-enables it
--- (automatic_enable = true) so it starts the next time you open a matching
--- file. No per-server setup blocks needed.
---
--- To install a server, press <Space>cm to open the :Mason UI, press 2 for
--- LSP servers, search, and press i. Restart Neovim — the server attaches
--- automatically.
---
--- For per-server overrides (e.g. root_dir, extra settings), add a
--- vim.lsp.config("server_name", {...}) block BEFORE this setup call.
--- See docs/customizing.md.
-
 require("mason").setup()
-
 require("mason-lspconfig").setup({
-	automatic_enable = true, -- auto-start every installed server (Neovim ≥0.11)
+	automatic_enable = true,
 })
 
--- 12 ─ LuaSnip: snippet engine (powers the 'snippets' source in blink.cmp) ──
+-- 12 ─ LuaSnip: snippet engine ───────────────────────────────────────────────
 require("luasnip").setup({})
 
 -- 13 ─ blink.cmp: auto-completion ────────────────────────────────────────────
---
--- blink.cmp replaces the older nvim-cmp. Sources (in priority order):
---   lsp       — language server results (the main source)
---   path      — filesystem paths
---   snippets  — LuaSnip snippets
---   buffer    — words already in the current buffer
---
--- Completion appears automatically as you type. Press <C-Space> to
--- manually open the menu. <C-y> accepts; <C-n>/<C-p> cycle through
--- suggestions; <Tab> jumps between snippet placeholders.
+build = function()
+	require("blink.cmp").build():pwait()
+end
+
 require("blink.cmp").setup({
 	keymap = {
 		preset = "none",
@@ -304,7 +265,7 @@ require("blink.cmp").setup({
 		["<Tab>"] = { "snippet_forward", "select_next", "fallback" },
 		["<S-Tab>"] = { "snippet_backward", "select_prev", "fallback" },
 	},
-	fuzzy = { implementation = "lua" },
+	fuzzy = { implementation = "prefer_rust_with_warning" },
 	sources = {
 		default = { "lsp", "path", "snippets", "buffer" },
 	},
@@ -334,15 +295,9 @@ require("snacks").setup({
 	},
 })
 
--- 16 ─ Treesitter: better syntax highlighting (built into Neovim >= 0.12) ────
---
--- Neovim 0.12 ships parsers for C, Lua, Markdown, Vimscript, Vimdoc, and
--- Query files. Treesitter highlighting works automatically for those.
--- Install additional parsers via your OS package manager or tree-sitter CLI:
---   tree-sitter install python
---   tree-sitter install rust
---   tree-sitter install bash
---
+-- 16 ─ Treesitter: better syntax highlighting ────────────────────────────────
+require("tree-sitter-manager").setup()
+
 -- The autocmd below tries to enable treesitter for every filetype and
 -- silently skips languages without a parser installed.
 vim.api.nvim_create_autocmd("FileType", {
@@ -361,3 +316,85 @@ vim.api.nvim_create_autocmd("FileType", {
 		pcall(vim.treesitter.start, args.buf, lang)
 	end,
 })
+
+-- CodeCompanion setup
+
+require("copilot-lsp").setup()
+-- vim.cmd("packadd copilot.lua")
+-- require("copilot").setup()
+
+require("codecompanion").setup({
+	keys = {
+		{ "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
+		{ "<leader>ac", "<cmd>CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Toggle AI Chat" },
+		{ "<leader>ai", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "AI Prompt" },
+	},
+	opts = {
+		interactions = {
+			chat = {
+				adapter = "github.copilot",
+			},
+			inline = {
+				adapter = "github.copilot",
+			},
+			-- cmd = {
+			-- 	adapter = "copilot",
+			-- },
+		},
+	},
+})
+
+local lint = require("lint")
+lint.linters_by_ft = {
+	python = { "ruff" },
+}
+
+local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+	group = lint_augroup,
+	callback = function()
+		lint.try_lint()
+	end,
+})
+
+vim.keymap.set("n", "<leader>l", function()
+	lint.try_lint()
+end, { desc = "Trigger linting for current file" })
+
+-- Set up linting in rust via clippy using the lsp
+vim.lsp.config("rust-analyzer", {
+	settings = {
+		["rust-analyzer"] = {
+			check = {
+				command = "clippy",
+			},
+		},
+	},
+})
+
+-- Formatting
+
+local conform = require("conform")
+conform.setup({
+	formatters_by_ft = {
+		javascript = { "prettier" },
+		typescript = { "prettier" },
+		lua = { "stylua" },
+		python = { "ruff_fix", "ruff_format", "ruff_organize_imports" },
+		rust = { "rustfmt" },
+	},
+	format_on_save = {
+		lsp_fallback = true,
+		async = false,
+		timeout_ms = 1000,
+	},
+})
+
+-- Keymap for conform
+vim.keymap.set({ "n", "v" }, "<leader>mp", function()
+	conform.format({
+		lsp_fallback = true,
+		async = false,
+		timeout_ms = 1000,
+	})
+end, { desc = "Format file or range" })
