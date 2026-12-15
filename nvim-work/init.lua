@@ -41,9 +41,9 @@ vim.pack.add({
 	{ src = "https://github.com/lewis6991/gitsigns.nvim", name = "gitsigns.nvim" },
 	{ src = "https://github.com/NMAC427/guess-indent.nvim", name = "guess-indent.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip", name = "LuaSnip", version = vim.version.range("2.*") },
-	{ src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp" },
-	{ src = "https://github.com/zbirenbaum/copilot.lua", name = "copilot" },
-	{ src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
+	-- { src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp" },
+	-- { src = "https://github.com/zbirenbaum/copilot.lua", name = "copilot" },
+	-- { src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
 }, { confirm = false })
 
 -- Build hook: LuaSnip needs 'make install_jsregexp' for advanced snippet transforms
@@ -319,30 +319,30 @@ vim.api.nvim_create_autocmd("FileType", {
 
 -- CodeCompanion setup
 
-require("copilot-lsp").setup()
+-- require("copilot-lsp").setup()
 -- vim.cmd("packadd copilot.lua")
 -- require("copilot").setup()
 
-require("codecompanion").setup({
-	keys = {
-		{ "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
-		{ "<leader>ac", "<cmd>CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Toggle AI Chat" },
-		{ "<leader>ai", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "AI Prompt" },
-	},
-	opts = {
-		interactions = {
-			chat = {
-				adapter = "github.copilot",
-			},
-			inline = {
-				adapter = "github.copilot",
-			},
-			-- cmd = {
-			-- 	adapter = "copilot",
-			-- },
-		},
-	},
-})
+-- require("codecompanion").setup({
+-- 	keys = {
+-- 		{ "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
+-- 		{ "<leader>ac", "<cmd>CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Toggle AI Chat" },
+-- 		{ "<leader>ai", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "AI Prompt" },
+-- 	},
+-- 	opts = {
+-- 		interactions = {
+-- 			chat = {
+-- 				adapter = "copilot",
+-- 			},
+-- 			inline = {
+-- 				adapter = "copilot",
+-- 			},
+-- 			-- cmd = {
+-- 			-- 	adapter = "copilot",
+-- 			-- },
+-- 		},
+-- 	},
+-- })
 
 local lint = require("lint")
 lint.linters_by_ft = {
@@ -398,3 +398,19 @@ vim.keymap.set({ "n", "v" }, "<leader>mp", function()
 		timeout_ms = 1000,
 	})
 end, { desc = "Format file or range" })
+
+vim.lsp.config("copilot", {
+	cmd = { "copilot-language-server", "--stdio" },
+	root_markers = { ".git" },
+	init_options = {
+		editorInfo = {
+			name = "Neovim",
+			version = tostring(vim.version()),
+		},
+		editorPluginInfo = { name = "Neovim", version = tostring(vim.version()) },
+	},
+})
+
+vim.keymap.set({ "n", "v" }, "<leader>gc", function()
+	vim.lsp.inline_completion.get()
+end, { desc = "Invoke copilot" })
