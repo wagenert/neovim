@@ -104,6 +104,15 @@ vim.opt.completeopt = "menu,menuone,noselect"
 vim.opt.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
+if vim.fn.has("win32") == 1 then
+	vim.opt.shell = "pwsh"
+	vim.opt.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command"
+	vim.opt.shellquote = ""
+	vim.opt.shellxquote = ""
+	vim.opt.shellpipe = "2>&1 | Out-File -Encoding UTF8"
+	vim.opt.shellredir = "2>&1 | Out-File -Encoding UTF8"
+end
+
 -- Auto-detect indentation per file — overrides shiftwidth/tabstop above
 require("guess-indent").setup({})
 
