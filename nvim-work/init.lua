@@ -41,7 +41,7 @@ vim.pack.add({
 	{ src = "https://github.com/lewis6991/gitsigns.nvim", name = "gitsigns.nvim" },
 	{ src = "https://github.com/NMAC427/guess-indent.nvim", name = "guess-indent.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip", name = "LuaSnip", version = vim.version.range("2.*") },
-	-- { src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp" },
+	{ src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp" },
 	-- { src = "https://github.com/zbirenbaum/copilot.lua", name = "copilot" },
 	-- { src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
 }, { confirm = false })
@@ -249,21 +249,60 @@ require("mason-lspconfig").setup({
 require("luasnip").setup({})
 
 -- 13 ─ blink.cmp: auto-completion ────────────────────────────────────────────
-build = function()
-	require("blink.cmp").build():pwait()
-end
+local cmp = require("blink.cmp")
 
-require("blink.cmp").setup({
+cmp.build():pwait()
+
+cmp.setup({
 	keymap = {
-		preset = "none",
-		["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
-		["<C-y>"] = { "select_and_accept" },
-		["<C-p>"] = { "select_prev", "fallback" },
-		["<C-n>"] = { "select_next", "fallback" },
-		["<C-b>"] = { "scroll_documentation_up", "fallback" },
-		["<C-f>"] = { "scroll_documentation_down", "fallback" },
-		["<Tab>"] = { "snippet_forward", "select_next", "fallback" },
-		["<S-Tab>"] = { "snippet_backward", "select_prev", "fallback" },
+		preset = "super-tab",
+		-- ["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+		-- ["<C-y>"] = { "select_and_accept" },
+		-- ["<C-p>"] = { "select_prev", "fallback" },
+		-- ["<C-n>"] = { "select_next", "fallback" },
+		-- ["<C-b>"] = { "scroll_documentation_up", "fallback" },
+		-- ["<C-f>"] = { "scroll_documentation_down", "fallback" },
+		-- ["<Tab>"] = { "snippet_forward", "select_next", "fallback" },
+		-- ["<S-Tab>"] = { "snippet_backward", "select_prev", "fallback" },
+		["<Tab>"] = {
+			function(cmp)
+				local bufnr = vim.api.nvim_get_current_buf()
+
+				-- priority for copilot
+				if vim.b[bufnr].nes_state then
+					cmp.hide()
+
+					local nes = require("copilot-lsp.nes")
+
+					return nes.apply_pending_nes() and nes.walk_cursor_end_edit()
+				end
+
+				-- handle active snippets
+				if cmp.snippet_active() then
+					return cmp.accept()
+				end
+
+				-- normal completion
+				return cmp.select_and_accept()
+			end,
+
+			"snippet_forward",
+			"fallback",
+		},
+
+		["<S-Tab>"] = {
+			"snippet_backward",
+			"fallback",
+		},
+
+		["<C-Space>"] = {
+			"show",
+			"hide",
+		},
+
+		["<C-e>"] = {
+			"hide",
+		},
 	},
 	fuzzy = { implementation = "prefer_rust_with_warning" },
 	sources = {
@@ -318,8 +357,31 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- CodeCompanion setup
+vim.g.copilot_nes_debounce = 500
 
--- require("copilot-lsp").setup()
+vim.lsp.enable("copilot_ls")
+
+require("copilot-lsp").setup({
+	nes = {
+		move_count_threshold = 3,
+	},
+})
+
+vim.keymap.set("n", "<Tab>", function()
+	local bufnr = vim.api.nvim_get_current_buf()
+
+	if vim.b[bufnr].nes_state then
+		local nes = require("copilot-lsp.nes")
+
+		local handled = nes.walk_cursor_start_edit() or (nes.apply_pending_nes() and nes.walk_cursor_end_edit())
+
+		if handled then
+			return ""
+		end
+	end
+	-- preserve orginial Ctrl-I
+	return "<C-i>"
+end, { expr = true, desc = "Accept Copilot NES}" })
 -- vim.cmd("packadd copilot.lua")
 -- require("copilot").setup()
 
