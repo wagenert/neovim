@@ -42,8 +42,7 @@ vim.pack.add({
 	{ src = "https://github.com/NMAC427/guess-indent.nvim", name = "guess-indent.nvim" },
 	{ src = "https://github.com/L3MON4D3/LuaSnip", name = "LuaSnip", version = vim.version.range("2.*") },
 	{ src = "https://github.com/copilotlsp-nvim/copilot-lsp", name = "copilot-lsp" },
-	-- { src = "https://github.com/zbirenbaum/copilot.lua", name = "copilot" },
-	-- { src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
+	{ src = "https://github.com/olimorris/codecompanion.nvim", name = "codecompanion" },
 }, { confirm = false })
 
 -- Build hook: LuaSnip needs 'make install_jsregexp' for advanced snippet transforms
@@ -69,6 +68,7 @@ require("which-key").setup({
 		{ "<leader>c", group = "[C]ode" },
 		{ "<leader>f", group = "[F]ormat" },
 		{ "<leader>r", group = "[R]ename" },
+		{ "<leader>a", group = "[A]I" },
 	},
 })
 
@@ -382,29 +382,6 @@ vim.keymap.set("n", "<Tab>", function()
 	-- preserve orginial Ctrl-I
 	return "<C-i>"
 end, { expr = true, desc = "Accept Copilot NES}" })
--- vim.cmd("packadd copilot.lua")
--- require("copilot").setup()
-
--- require("codecompanion").setup({
--- 	keys = {
--- 		{ "<leader>aa", "<cmd>CodeCompanionActions<cr>", mode = { "n", "v" }, desc = "AI Actions" },
--- 		{ "<leader>ac", "<cmd>CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Toggle AI Chat" },
--- 		{ "<leader>ai", "<cmd>CodeCompanion<cr>", mode = { "n", "v" }, desc = "AI Prompt" },
--- 	},
--- 	opts = {
--- 		interactions = {
--- 			chat = {
--- 				adapter = "copilot",
--- 			},
--- 			inline = {
--- 				adapter = "copilot",
--- 			},
--- 			-- cmd = {
--- 			-- 	adapter = "copilot",
--- 			-- },
--- 		},
--- 	},
--- })
 
 local lint = require("lint")
 lint.linters_by_ft = {
@@ -476,3 +453,15 @@ vim.lsp.config("copilot", {
 vim.keymap.set({ "n", "v" }, "<leader>gc", function()
 	vim.lsp.inline_completion.get()
 end, { desc = "Invoke copilot" })
+
+require("codecompanion").setup({
+	interactions = {
+		chat = {
+			adapter = "copilot_acp",
+		},
+	},
+})
+
+vim.keymap.set({ "n", "v" }, "<leader>ac", "<cmd>CodeCompanionChat<CR>", { desc = "Toggle AI Chat" })
+vim.keymap.set({ "n", "v" }, "<leader>aa", "<cmd>CodeCompanionActions<cr>", { desc = "AI Actions" })
+vim.keymap.set("v", "<leader>ae", "<cmd>CodeCompanion<cr>", { desc = "AI Prompt" })
