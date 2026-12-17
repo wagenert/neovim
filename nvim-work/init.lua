@@ -105,12 +105,24 @@ vim.opt.list = true
 vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
 if vim.fn.has("win32") == 1 then
-	vim.opt.shell = "pwsh"
-	vim.opt.shellcmdflag = "-NoLogo -NoProfile -ExecutionPolicy RemoteSigned -Command"
-	vim.opt.shellquote = ""
-	vim.opt.shellxquote = ""
-	vim.opt.shellpipe = "2>&1 | Out-File -Encoding UTF8"
-	vim.opt.shellredir = "2>&1 | Out-File -Encoding UTF8"
+	local result = vim.system({
+		"powershell.exe",
+		"-NoProfile",
+		"-Command",
+		"(Get-AppxPackage Microsoft.PowerShell).InstallLocation",
+	}, { text = true }):wait()
+
+	if result.code == 0 then
+		local install_dir = vim.trim(result.stdout or "")
+		local pwsh = install_dir .. "/pwsh.exe"
+
+		if vim.fn.executable(pwsh) == 1 then
+			vim.opt.shell = '"' .. pwsh .. '"'
+			vim.opt.shellcmdflag = "-NoLogo -NoProfile -Command"
+			vim.opt.shellquote = ""
+			vim.opt.shellxquote = ""
+		end
+	end
 end
 
 -- Auto-detect indentation per file — overrides shiftwidth/tabstop above
@@ -339,6 +351,13 @@ require("snacks").setup({
 			fuzzy = true,
 			smartcase = true,
 			filename_bonus = true,
+		},
+	},
+	sources = {
+		explorer = {
+			include = {
+				".github/*",
+			},
 		},
 	},
 })
